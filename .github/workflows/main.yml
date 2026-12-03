@@ -1,8 +1,11 @@
 name: main
-on: [push]
+on: [push, pull_request]
 jobs:
   build-and-tests:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.3', '8.5', '8.6']
     steps:
       - uses: actions/checkout@v2
       - name: Cache composer packages
@@ -11,10 +14,23 @@ jobs:
           cache-name: v2-cache-composer-packages
         with:
           path: ./vendor
-          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('./composer.lock') }}
-      - name: Install composer packages
-        run: docker run --rm -v $GITHUB_WORKSPACE:/app composer:2.9.2 install
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ matrix.php }}-${{ hashFiles('./composer.lock') }}
+      - name: Build PHP test image
+        run: docker build -f .github/php-test.Dockerfile --build-arg PHP_VERSION=${{ matrix.php }} -t php-form-test .github
+      - name: Install runtime dependencies on PHP 8.3
+        if: matrix.php == '8.3'
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app php-form-test composer install --no-dev --no-interaction
+      - name: Install development dependencies
+        if: matrix.php != '8.3'
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" composer:2.9.2 install --no-interaction
+      - name: Check demo rendering
+        shell: bash
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app php-form-test php -r 'require "vendor/autoload.php"; require "demo/index.php";' |
+            grep -F 'Step 1/3'
       - name: Run PHPUnit tests
-        run: docker run --rm -v $GITHUB_WORKSPACE:/app -w /app php:8.5 ./vendor/bin/phpunit ./tests
+        if: matrix.php != '8.3'
+        run: docker run --rm -v $GITHUB_WORKSPACE:/app -w /app php-form-test ./vendor/bin/phpunit ./tests
       - name: Run PHP-CS-Fixer
-        run: docker run --rm -v $GITHUB_WORKSPACE:/app -w /app php:8.3 ./vendor/bin/php-cs-fixer check ./src
+        if: matrix.php == '8.5'
+        run: docker run --rm -v $GITHUB_WORKSPACE:/app -w /app php-form-test ./vendor/bin/php-cs-fixer check ./src

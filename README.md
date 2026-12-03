@@ -30,6 +30,8 @@ MofgForm is designed for building a wide range of web forms.
 
 ### Composer
 
+The library requires PHP 8.3 or later and the `mbstring` extension.
+
 Add a dependency to your project's `composer.json` file.
 
 ```json
@@ -50,14 +52,19 @@ docker run -it --rm -v $(pwd):/app composer:2.9.2 install
 
 ### Run tests
 
+CI checks the production install and demo on PHP 8.3 and runs PHPUnit on
+PHP 8.5 and 8.6. The locked development dependencies require PHP 8.4.1
+or later.
+
 ```sh
-docker run -it --rm -v $(pwd):/app -w /app php:8.5 ./vendor/bin/phpunit ./tests
+docker build -f .github/php-test.Dockerfile -t php-form-test .github
+docker run -it --rm -v $(pwd):/app -w /app php-form-test ./vendor/bin/phpunit ./tests
 ```
 
 ### Format code
 
 ```sh
-docker run -it --rm -v $(pwd):/app -w /app php:8.3 ./vendor/bin/php-cs-fixer fix ./src
+docker run -it --rm -v $(pwd):/app -w /app php:8.5-cli ./vendor/bin/php-cs-fixer fix ./src
 ```
 
 ## License
