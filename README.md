@@ -53,7 +53,7 @@ docker run -it --rm -v $(pwd):/app composer:2.9.2 install
 ### Run tests
 
 CI checks the production install and demo on PHP 8.3 and runs PHPUnit on
-PHP 8.5 and 8.6. The locked development dependencies require PHP 8.4.1
+PHP 8.4, 8.5 and 8.6. The locked development dependencies require PHP 8.4.1
 or later.
 
 ```sh

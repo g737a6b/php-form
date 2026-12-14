@@ -189,6 +189,11 @@ class MofgFormTest extends TestCase
             [["rule" => ["maxlen" => 5]], "1234", MofgForm::E_NONE],
             [["rule" => ["maxlen" => 5]], "123456", MofgForm::E_MAXLEN],
 
+            [["rule" => ["minlen" => 2]], "東", MofgForm::E_MINLEN],
+            [["rule" => ["minlen" => 2, "maxlen" => 2]], "東京", MofgForm::E_NONE],
+            [["rule" => ["maxlen" => 2]], "東京都", MofgForm::E_MAXLEN],
+            [["rule" => ["minlen" => 2, "maxlen" => 2]], "猫😸", MofgForm::E_NONE],
+
             [["rule" => ["pattern" => '/^[0-9]{4}-[A-Z]{4}$/']], "1234-ABCD", MofgForm::E_NONE],
             [["rule" => ["pattern" => '/^[0-9]{4}-[A-Z]{4}$/']], "1234-!!!!", MofgForm::E_PATTERN],
 
@@ -392,6 +397,23 @@ EOD;
         $this->assertSame($expected, $text);
     }
 
+    public function test_construct_text_with_multibyte_separators()
+    {
+        $_SESSION = [];
+        $items = [
+            "family" => ["title" => "姓"],
+            "given" => ["title" => "名"],
+            "city" => ["title" => "市区町村"]
+        ];
+        $POST = ["family" => "山田", "given" => "太郎", "city" => "京都市", "_enter" => "1"];
+        $Form = new MofgForm("", $items, $POST);
+        $Form->register_group("name", "氏名", ["family", "given"], "・");
+        $Form->settle();
+
+        $text = $Form->construct_text("【", "】", " ／ ");
+        $this->assertSame("【氏名】山田・太郎 ／ 【市区町村】京都市", $text);
+    }
+
     #[DataProvider('provider_for_test_apply_filter')]
     public function test_apply_filter($input, $filter, $expected)
     {
@@ -408,6 +430,7 @@ EOD;
             ["  test  ", MofgForm::FLT_LTRIM, "test  "],
             ["  test  ", MofgForm::FLT_RTRIM, "  test"],
             ["ｱｲｳ", MofgForm::FLT_TO_ZENKAKU_KANA, "アイウ"],
+            ["ｶﾞｯﾂﾎﾟｰｽﾞ", MofgForm::FLT_TO_ZENKAKU_KANA, "ガッツポーズ"],
             ["ＡＢＣ１２３", MofgForm::FLT_TO_HANKAKU_ALPNUM, "ABC123"],
             ["abc", MofgForm::FLT_TO_UPPER_CASE, "ABC"],
             ["ABC", MofgForm::FLT_TO_LOWER_CASE, "abc"],
