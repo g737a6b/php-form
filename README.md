@@ -47,7 +47,7 @@ Add a dependency to your project's `composer.json` file.
 ### Install dependencies
 
 ```sh
-docker run -it --rm -v $(pwd):/app composer:2.9.2 install
+docker run -it --rm -v $(pwd):/app composer/composer:2.11.4 install
 ```
 
 ### Run tests

@@ -22,7 +22,7 @@ jobs:
         run: docker run --rm -v "$GITHUB_WORKSPACE:/app" -w /app php-form-test composer install --no-dev --no-interaction
       - name: Install development dependencies
         if: matrix.php != '8.3'
-        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" composer:2.9.2 install --no-interaction
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/app" composer/composer:2.11.4 install --no-interaction
       - name: Check demo rendering
         shell: bash
         run: |

@@ -1,7 +1,7 @@
 ARG PHP_VERSION=8.6
 FROM php:${PHP_VERSION}-cli
 
-COPY --from=composer:2.9.2 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer/composer:2.11.4-bin /composer /usr/local/bin/composer
 
 RUN if ! php -r 'exit(extension_loaded("mbstring") ? 0 : 1);'; then \
         apt-get update \
