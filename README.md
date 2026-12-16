@@ -52,9 +52,9 @@ docker run -it --rm -v $(pwd):/app composer/composer:2.11.4 install
 
 ### Run tests
 
-CI checks the production install and demo on PHP 8.3 and runs PHPUnit on
-PHP 8.4, 8.5 and 8.6. The locked development dependencies require PHP 8.4.1
-or later.
+CI checks the production install, renders the demo and runs PHPUnit on
+PHP 8.3, 8.4, 8.5 and 8.6. Composer resolves dependencies for PHP 8.3.0
+to keep the development tools compatible with the minimum supported version.
 
 ```sh
 docker build -f .github/php-test.Dockerfile -t php-form-test .github
@@ -64,7 +64,7 @@ docker run -it --rm -v $(pwd):/app -w /app php-form-test ./vendor/bin/phpunit ./
 ### Format code
 
 ```sh
-docker run -it --rm -v $(pwd):/app -w /app php:8.5-cli ./vendor/bin/php-cs-fixer fix ./src
+docker run -it --rm -v $(pwd):/app -w /app php:8.3-cli ./vendor/bin/php-cs-fixer fix ./src
 ```
 
 ## License
